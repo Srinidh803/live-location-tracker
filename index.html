@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Location Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        #map { width: 100%; height: 400px; margin-top: 20px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Live Location Tracker</h1>
+    <button onclick="getLocation()">Share My Location</button>
+    <p id="status"></p>
+    <div id="map"></div>
+
+    <script>
+        function getLocation() {
+            const status = document.getElementById('status');
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition(showPosition, showError);
+                status.textContent = "Tracking location...";
+            } else {
+                status.textContent = "Geolocation is not supported by this browser.";
+            }
+        }
+
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            document.getElementById('map').innerHTML = 
+                `<iframe
+                    width="600"
+                    height="400"
+                    src="https://maps.google.com/maps?q=${lat},${lon}&hl=es;z=14&output=embed">
+                 </iframe>`;
+        }
+
+        function showError(error) {
+            const status = document.getElementById('status');
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    status.textContent = "User denied the request for Geolocation.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    status.textContent = "Location information is unavailable.";
+                    break;
+                case error.TIMEOUT:
+                    status.textContent = "The request to get user location timed out.";
+                    break;
+                default:
+                    status.textContent = "An unknown error occurred.";
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>
